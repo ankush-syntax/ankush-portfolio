@@ -1,0 +1,58 @@
+/* Login / register page. Uses the colors and form styles from style.css */
+.auth {
+  min-height: calc(100vh - 68px);
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.6rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .4rem;
+  margin-bottom: 1.4rem;
+  padding: .3rem;
+  border-radius: 10px;
+  background: var(--bg-alt);
+}
+
+.auth-tabs button {
+  font: inherit;
+  font-weight: 700;
+  padding: .6rem;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--brown-dark);
+}
+
+.auth-tabs button[aria-selected="true"] {
+  background: var(--brown);
+  color: var(--on-brown);
+}
+
+.auth-card form { max-width: none; }
+.auth-card .cta-btn { width: 100%; margin-top: .6rem; }
+
+.auth-status {
+  min-height: 1.5rem;
+  margin-top: .9rem;
+  text-align: center;
+  color: var(--error, #b3261e);
+}
+.auth-status.ok { color: var(--ok, #2f5d4a); }
+
+.account { text-align: center; }
+.account h1 { font-size: 1.7rem; color: var(--brown-dark); line-height: 1.3; margin-bottom: .4rem; overflow-wrap: anywhere; }
+.account p { margin-bottom: 1rem; overflow-wrap: anywhere; }

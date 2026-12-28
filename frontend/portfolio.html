@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4e8d8" id="theme-color">
+  <meta property="og:title" content="Ankush Patel — Software Engineer">
+  <meta property="og:description" content="Java, DSA and full-stack development portfolio of Ankush Patel.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ankushh7.vercel.app/">
+  <meta property="og:image" content="https://ankushh7.vercel.app/logo.png">
+  <meta name="twitter:image" content="https://ankushh7.vercel.app/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    /* Apply the saved or system theme before the page paints, so there is no flash */
+    (function () {
+      document.documentElement.classList.add("js"); /* lets CSS hide reveal items only when JS runs */
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <title>Ankush Patel</title>
+  <meta name="description" content="Portfolio of Ankush Patel, a software engineer focused on data structures, algorithms and clean web projects.">
+  <meta name="google-site-verification" content="tUjivftYpLnPclVXVO8M-V3zZCqWg1uYwNxPuOxX2Gw">
+  <script src="config.js"></script>
+  <script src="portfolio-guard.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="progress" id="scroll-progress" aria-hidden="true"></div>
+  <noscript><style>#loader { display: none !important; }</style></noscript>
+  <div id="loader" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="loading-text">Just a sec...</p>
+  </div>
+
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="navbar" id="top">
+    <a class="logo notranslate" href="#home" aria-label="Ankush Patel home">ANKUSH<span>.</span></a>
+    <button class="hamburger" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+    <nav aria-label="Main">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" class="nav-item">Home</a></li>
+        <li><a href="#about" class="nav-item">About</a></li>
+        <li><a href="#skills" class="nav-item">Skills</a></li>
+        <li><a href="#projects" class="nav-item">Projects</a></li>
+        <li><a href="#gallery" class="nav-item" id="gallery-link">Gallery</a></li>
+        <li><a href="#feedback" class="nav-item">Inquiry</a></li>
+        <li><a href="#contact" class="nav-item">Contact</a></li>
+        <li><a href="#" class="nav-item" id="logout-link">Log out</a></li>
+        <li><a href="resume.pdf" class="nav-item" target="_blank" rel="noopener">Resume</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="avatar"><img src="logo.png" alt="Portrait of Ankush" width="180" height="180"></div>
+      <h1 class="notranslate">ANKUSH PATEL</h1>
+      <p class="role"><span id="typing-role">Aspiring Java Full Stack Developer</span></p>
+      <p class="hero-summary">Building clean, scalable software with Java, problem-solving and modern web technologies.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#projects">View my work</a>
+        <a class="btn secondary" href="#contact">Let’s connect</a>
+      </div>
+      <div class="hero-stats" aria-label="Portfolio highlights">
+        <div><strong>Java</strong><span>Core focus</span></div>
+        <div><strong>DSA</strong><span>Problem solving</span></div>
+        <div><strong>Full Stack</strong><span>Learning path</span></div>
+      </div>
+    </section>
+
+    <section class="about reveal" id="about">
+      <div class="section-heading"><span class="eyebrow">Who I am</span><h2>About me</h2></div>
+      <div class="about-grid">
+        <div class="about-copy">
+          <p>
+            I am <strong>Ankush Patel</strong>, a <strong>Software Engineer</strong>
+            passionate about <strong>Data Structures and Algorithms</strong>.
+            I enjoy solving complex problems, optimizing solutions, and writing
+            efficient, maintainable code. I keep sharpening my problem-solving
+            skills and aim to build scalable, high-quality software.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="skills reveal" id="skills">
+      <div class="section-heading"><span class="eyebrow">My toolkit</span><h2>Skills</h2><p>Technologies I use, practice, or am actively building toward.</p></div>
+      <ul class="skill-list">
+        <li class="skill java"><i class="fa-brands fa-java" aria-hidden="true"></i><span>Java</span></li>
+        <li class="skill dsa"><i class="fa-solid fa-brain" aria-hidden="true"></i><span>DSA</span></li>
+        <li class="skill sql"><i class="fa-solid fa-database" aria-hidden="true"></i><span>SQL</span></li>
+        <li class="skill jdbc"><i class="fa-solid fa-plug" aria-hidden="true"></i><span>JDBC</span></li>
+        <li class="skill spring"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>Spring</span></li>
+        <li class="skill spring-boot"><i class="fa-solid fa-rocket" aria-hidden="true"></i><span>Spring Boot</span></li>
+        <li class="skill js"><i class="fa-brands fa-js" aria-hidden="true"></i><span>JavaScript</span></li>
+        <li class="skill github"><i class="fa-brands fa-github" aria-hidden="true"></i><span>Git &amp; GitHub</span></li>
+      </ul>
+    </section>
+
+    <section class="projects reveal" id="projects">
+      <div class="section-heading"><span class="eyebrow">Selected work</span><h2>Projects</h2><p>Small products and experiments that show how I learn by building.</p></div>
+      <div class="projects-container">
+        <article class="project-card featured">
+          <span class="project-tag">Personal</span><h3>Portfolio</h3>
+          <p>My personal portfolio showcasing projects, skills and development journey.</p>
+          <a href="https://ankushh7.vercel.app/" target="_blank" rel="noopener">View project</a>
+        </article>
+        <article class="project-card">
+          <span class="project-tag">Business</span><h3>Vanratna 9 Tea</h3>
+          <p>A brand website designed to present the tea business with a clean, accessible experience.</p>
+          <a href="https://vanratna9.vercel.app/" target="_blank" rel="noopener">View project</a>
+        </article>
+        <article class="project-card">
+          <span class="project-tag">Business</span><h3>Kavish Fabrication</h3>
+          <p>A responsive business website focused on services, presentation and easy contact.</p>
+          <a href="https://kavishfabrication.vercel.app/" target="_blank" rel="noopener">View project</a>
+        </article>
+        <article class="project-card soon">
+          <h3>Next project</h3>
+          <p>Coming soon.</p>
+          <span class="btn-disabled" aria-disabled="true">Not live yet</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="gallery reveal" id="gallery" aria-roledescription="carousel" aria-label="Photo gallery">
+      <div class="section-heading"><span class="eyebrow">Beyond code</span><h2>My Journey</h2></div>
+      <div class="stage" id="gallery-slider" tabindex="0" aria-live="off">
+        <figure class="slide active"><img src="p1.png" alt="Gallery photo 1"></figure>
+        <figure class="slide"><img src="p2.png" alt="Gallery photo 2" loading="lazy"></figure>
+        <figure class="slide"><img src="p3.png" alt="Gallery photo 3" loading="lazy"></figure>
+        <figure class="slide"><img src="p4.png" alt="Gallery photo 4" loading="lazy"></figure>
+        <figure class="slide"><img src="p5.png" alt="Gallery photo 5" loading="lazy"></figure>
+        <button class="arrow prev" id="prev" aria-label="Previous photo"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <button class="arrow next" id="next" aria-label="Next photo"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <section class="cta reveal" id="cta">
+      <span class="eyebrow">Have a project in mind?</span><h2>Let's work together</h2><p>Whether it’s a website, a Java project, or a new idea, I’m open to meaningful collaborations.</p>
+      <div class="btn-group">
+        <a href="mailto:ankushpatel3727@gmail.com" class="btn hire">Email me</a>
+        <a href="resume.pdf" class="btn resume" target="_blank" rel="noopener">View resume</a>
+      </div>
+    </section>
+
+    <section class="feedback reveal" id="feedback">
+     <form id="contact-form" action="https://formspree.io/f/xanjveee" method="POST" autocomplete="on">
+      <h2>Have an inquiry?</h2>
+      <label for="name">Name <input type="text" id="name" name="name" autocomplete="name" required></label>
+
+    <label for="email">
+      Email
+      <input
+        type="email"
+        id="email"
+        name="email"
+        autocomplete="email"
+        required
+      >
+    </label>
+
+    <label for="mobile">
+      Mobile number
+      <input
+        type="tel"
+        id="mobile"
+        name="mobile"
+        autocomplete="tel"
+        inputmode="tel"
+        required
+      >
+    </label>
+
+    <label for="message">
+      Message
+      <textarea
+        id="message"
+        name="message"
+        rows="4"
+        autocomplete="off"
+        required
+      ></textarea>
+    </label>
+
+    <input
+      type="checkbox"
+      name="_gotcha"
+      class="trap"
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+    >
+
+    <button type="submit" id="send-btn" class="cta-btn">
+      Send message
+    </button>
+
+    <p id="form-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <p id="thank-you" hidden>
+    Thank you! I'll reply soon.
+    <i class="fa-solid fa-heart" style="color:#d62828" aria-hidden="true"></i>
+  </p>
+</section>
+  </main>
+
+  <footer id="contact">
+    <a class="to-top" href="#top">Back to top</a>
+    <h2>Get in touch</h2>
+    <ul class="contact-list">
+      <li><i class="fa-solid fa-phone" aria-hidden="true"></i><a href="tel:+919016183474">9016183474</a></li>
+      <li><i class="fa-solid fa-envelope" aria-hidden="true"></i><a href="mailto:ankushpatel3727@gmail.com">ankushpatel3727@gmail.com</a></li>
+      <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><a href="https://www.google.com/maps/place/Surat,+Gujarat,+India" target="_blank" rel="noopener">Surat, Gujarat, India</a></li>
+    </ul>
+    <h2>Social media</h2>
+    <div class="social">
+      <a href="https://github.com/ankush-syntax" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+      <a href="https://www.linkedin.com/in/ankushpatel07?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+      <a href="https://x.com/AnkushPatel_07" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>
+      <a href="https://t.me/ankushh_07" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram" aria-hidden="true"></i></a>
+      <a href="https://www.instagram.com/ankushh.07" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+      </div>
+    <hr>
+    <p class="copy">&copy; 2024&ndash;<span id="year">2026</span> All rights reserved</p>
+    <label class="lang">Language
+      <select id="language">
+        <option value="en">English</option>
+        <option value="as">অসমীয়া (Assamese)</option>
+        <option value="bn">বাংলা (Bangla)</option>
+        <option value="bho">भोजपुरी (Bhojpuri)</option>
+        <option value="doi">डोगरी (Dogri)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="kok">कोंकणी (Konkani)</option>
+        <option value="mai">मैथिली (Maithili)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="mni-Mtei">মেইতেইলোন (Manipuri)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="ne">नेपाली (Nepali)</option>
+        <option value="or">ଓଡ଼ିଆ (Odia)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="sa">संस्कृत (Sanskrit)</option>
+        <option value="sd">سنڌي (Sindhi)</option>
+        <option value="si">සිංහල (Sinhala)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="ur">اردو (Urdu)</option>
+      </select>
+    </label>
+    <div id="google_translate_element"></div>
+  </footer>
+</body>
+</html>
