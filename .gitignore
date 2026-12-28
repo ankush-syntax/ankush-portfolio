@@ -1,0 +1,12 @@
+# H2 database
+data/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Maven
+**/target/
+
+# Environment files
+.env
