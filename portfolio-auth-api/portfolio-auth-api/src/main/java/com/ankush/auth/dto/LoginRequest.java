@@ -11,5 +11,9 @@ public record LoginRequest(
 
         @NotBlank(message = "Password is required.")
         @Size(max = 72, message = "Password is too long.")
-        String password
+        String password,
+
+        @NotBlank(message = "CAPTCHA verification is required.")
+        @Size(max = 2048, message = "Invalid CAPTCHA token.")
+        String turnstileToken
 ) {}

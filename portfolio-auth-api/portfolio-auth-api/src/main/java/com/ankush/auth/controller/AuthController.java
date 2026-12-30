@@ -3,9 +3,14 @@ package com.ankush.auth.controller;
 import com.ankush.auth.dto.AuthResponse;
 import com.ankush.auth.dto.LoginRequest;
 import com.ankush.auth.dto.RegisterRequest;
+import com.ankush.auth.dto.ResendOtpRequest;
+import com.ankush.auth.dto.VerifyOtpRequest;
 import com.ankush.auth.model.User;
 import com.ankush.auth.repository.UserRepository;
 import com.ankush.auth.security.JwtService;
+import com.ankush.auth.service.OtpService;
+import com.ankush.auth.service.TurnstileService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -28,11 +34,19 @@ public class AuthController {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final OtpService otpService;
+    private final TurnstileService turnstile;
 
-    public AuthController(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+    public AuthController(UserRepository users,
+                          PasswordEncoder encoder,
+                          JwtService jwt,
+                          OtpService otpService,
+                          TurnstileService turnstile) {
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
+        this.otpService = otpService;
+        this.turnstile = turnstile;
     }
 
     @GetMapping("/health")
@@ -40,25 +54,44 @@ public class AuthController {
         return Map.of("status", "ok");
     }
 
+    /** Step 1 of registration: checks the details and emails an OTP. No user and no token yet. */
     @PostMapping("/auth/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
+    public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterRequest req) {
         String email = normalize(req.email());
 
-        if (users.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
-        }
+        otpService.startRegistration(req.name().trim(), email, req.mobile().trim(), req.password());
 
-        if (users.existsByMobile(req.mobile())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this mobile number already exists.");
-        }
-
-        User user = users.save(new User(req.name().trim(), email, req.mobile().trim(), encoder.encode(req.password())));
-        AuthResponse body = new AuthResponse(jwt.generateToken(user.getEmail()), user.getName(), user.getEmail());
-        return ResponseEntity.status(HttpStatus.CREATED).body(body);
+        Map<String, String> body = new LinkedHashMap<>();
+        body.put("message", "OTP sent to your email.");
+        body.put("email", OtpService.maskEmail(email));
+        return ResponseEntity.ok(body);
     }
 
+    /** Step 2 of registration: correct OTP creates the user and returns the JWT. */
+    @PostMapping("/auth/verify-otp")
+    public Map<String, String> verifyOtp(@Valid @RequestBody VerifyOtpRequest req) {
+        User user = otpService.verifyAndCreateUser(normalize(req.email()), req.otp());
+
+        Map<String, String> body = new LinkedHashMap<>();
+        body.put("message", "Email verified successfully.");
+        body.put("token", jwt.generateToken(user.getEmail()));
+        return body;
+    }
+
+    @PostMapping("/auth/resend-otp")
+    public Map<String, String> resendOtp(@Valid @RequestBody ResendOtpRequest req) {
+        otpService.resend(normalize(req.email()));
+        return Map.of("message", "If a registration is pending for this email, a new OTP has been sent.");
+    }
+
+    /** Login needs the Turnstile CAPTCHA, but no OTP. */
     @PostMapping("/auth/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest req) {
+    public AuthResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
+        if (!turnstile.verify(req.turnstileToken(), http.getRemoteAddr())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "CAPTCHA verification failed. Please try again.");
+        }
+
         String email = normalize(req.email());
 
         // Same message for "no such email" and "wrong password" so nobody can probe which emails exist

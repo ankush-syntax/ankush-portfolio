@@ -36,11 +36,11 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(ex.getStatusCode()).body(body);
     }
 
-    /** Two people registering the same email or mobile at the same moment. */
+    /** Two requests for the same email or mobile at the same moment. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleConflict(DataIntegrityViolationException ex) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("message", "Email or mobile number already registered.");
+        body.put("message", "An account with these details already exists, or another request is in progress. Please try again.");
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
