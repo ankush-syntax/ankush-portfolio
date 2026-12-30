@@ -352,6 +352,33 @@
         });
     });
 
+
+    // =========================================================
+// LOGIN PASSWORD VISIBILITY
+// =========================================================
+
+const loginPassword = $("#login-password");
+const toggleLoginPassword = $("#toggle-login-password");
+
+if (loginPassword && toggleLoginPassword) {
+    toggleLoginPassword.addEventListener("click", () => {
+
+        const showing = loginPassword.type === "text";
+
+        loginPassword.type = showing ? "password" : "text";
+
+        toggleLoginPassword.textContent = showing ? "👁" : "🙈";
+        toggleLoginPassword.setAttribute(
+            "aria-label",
+            showing ? "Show password" : "Hide password"
+        );
+        toggleLoginPassword.setAttribute(
+            "title",
+            showing ? "Show password" : "Hide password"
+        );
+    });
+}
+
     // =========================================================
     // LOGIN  (email + password + CAPTCHA, no OTP)
     // =========================================================

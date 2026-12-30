@@ -97,3 +97,39 @@
   text-decoration: underline;
 }
 .link-btn:disabled { opacity: .6; cursor: not-allowed; text-decoration: none; }
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  border: 0;
+  background: transparent;
+  padding: 6px;
+
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+
+  color: inherit;
+}
+
+.password-toggle:hover {
+  opacity: 0.75;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

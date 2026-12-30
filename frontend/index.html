@@ -103,15 +103,28 @@
           >
         </label>
 
-        <label for="login-password">
-          Password
-          <input
-            type="password"
-            id="login-password"
-            autocomplete="current-password"
-            required
-          >
-        </label>
+      <label for="login-password">
+  Password
+
+  <div class="password-wrapper">
+    <input
+      type="password"
+      id="login-password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button
+      type="button"
+      id="toggle-login-password"
+      class="password-toggle"
+      aria-label="Show password"
+      title="Show password"
+    >
+      👁
+    </button>
+  </div>
+</label>
 
         <!-- Cloudflare Turnstile -->
         <div
