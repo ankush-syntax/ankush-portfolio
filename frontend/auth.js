@@ -19,7 +19,6 @@
     };
 
     const tabBar = $(".auth-tabs");
-    const account = $("#account");
     const statusEl = $("#auth-status");
 
     const otpView = $("#otp-view");
