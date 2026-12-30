@@ -5,89 +5,308 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex">
+
   <title>Login | Ankush Patel</title>
+
+  <!-- Apply saved/system theme before page renders -->
   <script>
-    /* Use the same saved or system theme as the main site */
     (function () {
       try {
         var t = localStorage.getItem("theme");
-        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+        if (t !== "light" && t !== "dark") {
+          t = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+
         document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
     })();
   </script>
+
+  <!-- Styles -->
   <link rel="stylesheet" href="style.css">
-  <script defer src="config.js"></script>
   <link rel="stylesheet" href="auth.css">
+
+  <!-- Application configuration -->
+  <script defer src="config.js"></script>
+
+  <!-- Cloudflare Turnstile -->
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+    async
+    defer
+  ></script>
+
+  <!-- Authentication logic -->
   <script defer src="auth.js"></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
+
 <body>
+
   <header class="navbar">
-    <a class="logo notranslate" href="index.html" aria-label="Ankush Patel login">ANKUSH<span>.</span></a>
+    <a
+      class="logo notranslate"
+      href="index.html"
+      aria-label="Ankush Patel login"
+    >
+      ANKUSH<span>.</span>
+    </a>
   </header>
 
   <main class="auth">
     <div class="auth-card">
 
-      <div class="auth-tabs" role="tablist" aria-label="Login or register">
-        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Log in</button>
-        <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="register-form">Register</button>
+      <!-- Login / Register Tabs -->
+      <div
+        class="auth-tabs"
+        role="tablist"
+        aria-label="Login or register"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="tab-login"
+          aria-selected="true"
+          aria-controls="login-form"
+        >
+          Log in
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-register"
+          aria-selected="false"
+          aria-controls="register-form"
+        >
+          Register
+        </button>
       </div>
 
-      <form id="login-form" role="tabpanel" aria-labelledby="tab-login">
-        <label for="login-email">Email
-          <input type="email" id="login-email" autocomplete="email" required>
+      <!-- ==================== LOGIN ==================== -->
+
+      <form
+        id="login-form"
+        role="tabpanel"
+        aria-labelledby="tab-login"
+      >
+
+        <label for="login-email">
+          Email
+          <input
+            type="email"
+            id="login-email"
+            autocomplete="email"
+            required
+          >
         </label>
-        <label for="login-password">Password
-          <input type="password" id="login-password" autocomplete="current-password" required>
+
+        <label for="login-password">
+          Password
+          <input
+            type="password"
+            id="login-password"
+            autocomplete="current-password"
+            required
+          >
         </label>
-        <div id="turnstile-widget" class="turnstile-box"></div>
-        <button type="submit" class="cta-btn">Log in</button>
+
+        <!-- Cloudflare Turnstile -->
+        <div
+          id="turnstile-widget"
+          class="turnstile-box"
+        ></div>
+
+        <button
+          type="submit"
+          class="cta-btn"
+        >
+          Log in
+        </button>
+
       </form>
 
-      <form id="register-form" role="tabpanel" aria-labelledby="tab-register" hidden>
-        <label for="reg-name">Name
-          <input type="text" id="reg-name" autocomplete="name" maxlength="60" required>
+      <!-- ==================== REGISTER ==================== -->
+
+      <form
+        id="register-form"
+        role="tabpanel"
+        aria-labelledby="tab-register"
+        hidden
+      >
+
+        <label for="reg-name">
+          Name
+          <input
+            type="text"
+            id="reg-name"
+            autocomplete="name"
+            maxlength="60"
+            required
+          >
         </label>
-        <label for="reg-email">Email
-          <input type="email" id="reg-email" autocomplete="email" required>
+
+        <label for="reg-email">
+          Email
+          <input
+            type="email"
+            id="reg-email"
+            autocomplete="email"
+            required
+          >
         </label>
-<label for="reg-mobile">Mobile Number
-  <input type="tel" id="reg-mobile" name="mobile" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number" required>
-</label>
-        <label for="reg-password">Password (8 or more characters)
-          <input type="password" id="reg-password" autocomplete="new-password" minlength="8" maxlength="72" required>
+
+        <label for="reg-mobile">
+          Mobile Number
+          <input
+            type="tel"
+            id="reg-mobile"
+            name="mobile"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder="10-digit mobile number"
+            maxlength="10"
+            required
+          >
         </label>
-        <label for="reg-password2">Confirm password
-          <input type="password" id="reg-password2" autocomplete="new-password" minlength="8" maxlength="72" required>
+
+        <label for="reg-password">
+          Password (8 or more characters)
+          <input
+            type="password"
+            id="reg-password"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="72"
+            required
+          >
         </label>
-        <button type="submit" class="cta-btn">Create account</button>
+
+        <label for="reg-password2">
+          Confirm password
+          <input
+            type="password"
+            id="reg-password2"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="72"
+            required
+          >
+        </label>
+
+        <button
+          type="submit"
+          class="cta-btn"
+        >
+          Create account
+        </button>
+
       </form>
 
-      <div id="otp-view" class="otp-view" hidden>
+      <!-- ==================== OTP VERIFICATION ==================== -->
+
+      <div
+        id="otp-view"
+        class="otp-view"
+        hidden
+      >
+
         <h1>Verify your email</h1>
-        <p>We sent a 6-digit code to <strong id="otp-email"></strong>. It expires in 5 minutes.</p>
+
+        <p>
+          We sent a 6-digit code to
+          <strong id="otp-email"></strong>.
+          It expires in 5 minutes.
+        </p>
+
         <form id="otp-form">
-          <label for="otp-input">6-digit code
-            <input type="text" id="otp-input" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+
+          <label for="otp-input">
+            6-digit code
+
+            <input
+              type="text"
+              id="otp-input"
+              class="otp-input"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="000000"
+              required
+            >
           </label>
-          <button type="submit" class="cta-btn">Verify OTP</button>
+
+          <button
+            type="submit"
+            class="cta-btn"
+          >
+            Verify OTP
+          </button>
+
         </form>
+
         <div class="otp-actions">
-          <button type="button" id="otp-resend" class="link-btn" disabled>Resend OTP</button>
-          <button type="button" id="otp-back" class="link-btn">Use a different email</button>
+
+          <button
+            type="button"
+            id="otp-resend"
+            class="link-btn"
+            disabled
+          >
+            Resend OTP
+          </button>
+
+          <button
+            type="button"
+            id="otp-back"
+            class="link-btn"
+          >
+            Use a different email
+          </button>
+
         </div>
+
       </div>
 
-      <div id="account" class="account" hidden>
-        <h1>Welcome, <span id="acc-name"></span></h1>
+      <!-- ==================== ACCOUNT ==================== -->
+
+      <div
+        id="account"
+        class="account"
+        hidden
+      >
+
+        <h1>
+          Welcome,
+          <span id="acc-name"></span>
+        </h1>
+
         <p id="acc-email"></p>
-        <button type="button" class="cta-btn" id="logout-btn">Log out</button>
+
+        <button
+          type="button"
+          class="cta-btn"
+          id="logout-btn"
+        >
+          Log out
+        </button>
+
       </div>
 
-      <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+      <!-- Status / Error Messages -->
+
+      <p
+        id="auth-status"
+        class="auth-status"
+        role="status"
+        aria-live="polite"
+      ></p>
+
     </div>
   </main>
+
 </body>
 </html>
