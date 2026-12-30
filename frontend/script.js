@@ -1,4 +1,3 @@
-javascript
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
