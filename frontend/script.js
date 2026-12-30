@@ -997,17 +997,17 @@
   // ACCOUNT / PROFILE
   // =========================================================
 
-  const accountSection =
-    $("#account");
+  const accountPage =
+    $("#profile-name");
 
-  if (accountSection) {
+if (accountPage) {
 
     const API_BASE =
-      window.APP_CONFIG?.API_BASE ||
-      "https://ankush-portfolio-4bzy.onrender.com";
+        window.APP_CONFIG?.API_BASE ||
+        "https://ankush-portfolio-4bzy.onrender.com";
 
     const TOKEN_KEY =
-      "authToken";
+        "authToken";
 
 
     // ---------------------------------------------------------
