@@ -36,17 +36,59 @@ public class User {
         // needed by JPA
     }
 
-    public User(String name, String email, String mobile, String passwordHash) {
+    public User(
+            String name,
+            String email,
+            String mobile,
+            String passwordHash
+    ) {
         this.name = name;
         this.email = email;
         this.mobile = mobile;
         this.passwordHash = passwordHash;
     }
 
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public String getEmail() { return email; }
-    public String getMobile() { return mobile; }
-    public String getPasswordHash() { return passwordHash; }
-    public Instant getCreatedAt() { return createdAt; }
+    // =========================================================
+    // GETTERS
+    // =========================================================
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getMobile() {
+        return mobile;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    // =========================================================
+    // SETTERS
+    // =========================================================
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setMobile(String mobile) {
+        this.mobile = mobile;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }
