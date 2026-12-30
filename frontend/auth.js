@@ -88,37 +88,41 @@
     // =========================================================
 
     async function api(
-        path,
-        {
-            method = "GET",
-            body = null,
-            auth = false
-        } = {}
-    ) {
-        const headers = {
-            Accept: "application/json"
-        };
+    path,
+    {
+        method = "GET",
+        body = null,
+        auth = false
+    } = {}
+) {
+    const headers = {
+        Accept: "application/json"
+    };
 
-        if (body !== null) {
-            headers["Content-Type"] = "application/json";
+    if (body !== null) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    if (auth) {
+        const token = getToken();
+
+        if (!token) {
+            const error = new Error(
+                "No saved login token. Please log in."
+            );
+            error.status = 401;
+            throw error;
         }
 
-        if (auth) {
-            const token = getToken();
+        headers["Authorization"] = `Bearer ${token}`;
+    }
 
-            if (!token) {
-                const error = new Error("No saved login token. Please log in.");
-                error.status = 401;
-                throw error;
-            }
+    const maxAttempts = 3;
 
-            headers["Authorization"] = `Bearer ${token}`;
-        }
-
-        let response;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 
         try {
-            response = await fetch(
+            const response = await fetch(
                 `${API_BASE}${path}`,
                 {
                     method,
@@ -128,34 +132,74 @@
                         : undefined
                 }
             );
-        } catch {
-            throw new Error(
-                "Can't reach the server. Make sure Spring Boot is running."
-            );
-        }
 
-        let data = null;
+            let data = null;
 
-        try {
-            data = await response.json();
-        } catch {
-            // No JSON response
-        }
+            try {
+                data = await response.json();
+            } catch {
+                // No JSON response
+            }
 
-        if (!response.ok) {
-            const error = new Error(
-                data?.message ||
-                `Something went wrong (${response.status}).`
-            );
+            // Render cold start / temporary server error
+            if (
+                (response.status === 502 ||
+                 response.status === 503 ||
+                 response.status === 504) &&
+                attempt < maxAttempts
+            ) {
+                say(
+                    `Server is waking up... retrying (${attempt}/${maxAttempts})`
+                );
 
-            error.status = response.status;
+                await new Promise(resolve =>
+                    setTimeout(resolve, 5000)
+                );
+
+                continue;
+            }
+
+            if (!response.ok) {
+                const error = new Error(
+                    data?.message ||
+                    `Something went wrong (${response.status}).`
+                );
+
+                error.status = response.status;
+
+                throw error;
+            }
+
+            return data;
+
+        } catch (error) {
+
+            // Network/connection failure
+            if (
+                !error.status &&
+                attempt < maxAttempts
+            ) {
+                say(
+                    `Server is waking up... retrying (${attempt}/${maxAttempts})`
+                );
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, 5000)
+                );
+
+                continue;
+            }
+
+            if (!error.status) {
+                throw new Error(
+                    "Server is temporarily unavailable. Please try again in a moment."
+                );
+            }
 
             throw error;
         }
-
-        return data;
     }
-
+}
     // =========================================================
     // FORM HELPER
     // =========================================================
