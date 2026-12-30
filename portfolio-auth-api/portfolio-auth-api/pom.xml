@@ -15,6 +15,7 @@
   <groupId>com.ankush</groupId>
   <artifactId>auth-api</artifactId>
   <version>0.0.1</version>
+
   <name>auth-api</name>
   <description>Login and register API for my portfolio</description>
 
@@ -87,13 +88,16 @@
   </dependencies>
 
   <build>
+
     <finalName>app</finalName>
 
     <plugins>
+
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+
     </plugins>
 
   </build>
