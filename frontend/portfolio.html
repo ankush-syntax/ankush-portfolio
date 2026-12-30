@@ -57,8 +57,9 @@
         <li><a href="#gallery" class="nav-item" id="gallery-link">Gallery</a></li>
         <li><a href="#feedback" class="nav-item">Inquiry</a></li>
         <li><a href="#contact" class="nav-item">Contact</a></li>
-        <li><a href="#" class="nav-item" id="logout-link">Log out</a></li>
         <li><a href="resume.pdf" class="nav-item" target="_blank" rel="noopener">Resume</a></li>
+        <li><a href="#account" class="nav-item">Account</a></li>
+        <li><a href="#" class="nav-item" id="logout-link">Log out</a></li>
       </ul>
     </nav>
   </header>
@@ -149,6 +150,291 @@
       </div>
       <div class="dots" id="dots"></div>
     </section>
+
+
+        <!-- =====================================================
+         ACCOUNT / PROFILE
+    ====================================================== -->
+
+    <section class="account-section reveal" id="account">
+
+      <div class="section-heading">
+        <span class="eyebrow">Your account</span>
+        <h2>My Account</h2>
+        <p>View and manage your account information.</p>
+      </div>
+
+      <div class="account-grid">
+
+        <!-- PROFILE CARD -->
+        <article class="account-card">
+
+          <div class="account-card-header">
+            <div class="account-icon">
+              <i class="fa-solid fa-user" aria-hidden="true"></i>
+            </div>
+
+            <div>
+              <span class="account-label">Profile</span>
+              <h3>Your Information</h3>
+            </div>
+          </div>
+
+          <div
+            id="profile-status"
+            class="account-status"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <div class="profile-details">
+
+            <div class="profile-detail">
+              <span class="detail-label">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                Name
+              </span>
+
+              <strong id="profile-name">Loading...</strong>
+            </div>
+
+            <div class="profile-detail">
+              <span class="detail-label">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                Email
+              </span>
+
+              <strong id="profile-email">Loading...</strong>
+            </div>
+
+            <div class="profile-detail">
+              <span class="detail-label">
+                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                Mobile
+              </span>
+
+              <strong id="profile-mobile">Loading...</strong>
+            </div>
+
+            <div class="profile-detail">
+              <span class="detail-label">
+                <i class="fa-solid fa-calendar" aria-hidden="true"></i>
+                Account created
+              </span>
+
+              <strong id="profile-created">Loading...</strong>
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            class="account-btn secondary-account-btn"
+            id="edit-profile-btn"
+          >
+            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            Edit Profile
+          </button>
+
+        </article>
+
+
+        <!-- EDIT PROFILE CARD -->
+        <article
+          class="account-card"
+          id="edit-profile-card"
+          hidden
+        >
+
+          <div class="account-card-header">
+            <div class="account-icon">
+              <i class="fa-solid fa-user-pen" aria-hidden="true"></i>
+            </div>
+
+            <div>
+              <span class="account-label">Profile settings</span>
+              <h3>Edit Profile</h3>
+            </div>
+          </div>
+
+          <form id="profile-form" novalidate>
+
+            <label for="profile-edit-name">
+              Name
+              <input
+                type="text"
+                id="profile-edit-name"
+                maxlength="60"
+                autocomplete="name"
+                required
+              >
+            </label>
+
+            <label for="profile-edit-mobile">
+              Mobile number
+              <input
+                type="tel"
+                id="profile-edit-mobile"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                autocomplete="tel"
+                required
+              >
+            </label>
+
+            <div
+              id="profile-form-status"
+              class="account-status"
+              role="status"
+              aria-live="polite"
+            ></div>
+
+            <div class="account-form-actions">
+
+              <button
+                type="submit"
+                class="account-btn primary-account-btn"
+                id="save-profile-btn"
+              >
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                Save Changes
+              </button>
+
+              <button
+                type="button"
+                class="account-btn secondary-account-btn"
+                id="cancel-profile-btn"
+              >
+                Cancel
+              </button>
+
+            </div>
+
+          </form>
+
+        </article>
+
+
+        <!-- CHANGE PASSWORD CARD -->
+        <article class="account-card">
+
+          <div class="account-card-header">
+            <div class="account-icon">
+              <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            </div>
+
+            <div>
+              <span class="account-label">Security</span>
+              <h3>Change Password</h3>
+            </div>
+          </div>
+
+          <form id="password-form" novalidate>
+
+            <label for="current-password">
+              Current password
+
+              <div class="account-password-wrapper">
+
+                <input
+                  type="password"
+                  id="current-password"
+                  autocomplete="current-password"
+                  required
+                >
+
+                <button
+                  type="button"
+                  class="account-password-toggle"
+                  data-target="current-password"
+                  aria-label="Show current password"
+                  title="Show password"
+                >
+                  👁
+                </button>
+
+              </div>
+            </label>
+
+
+            <label for="new-password">
+              New password
+
+              <div class="account-password-wrapper">
+
+                <input
+                  type="password"
+                  id="new-password"
+                  minlength="8"
+                  maxlength="72"
+                  autocomplete="new-password"
+                  required
+                >
+
+                <button
+                  type="button"
+                  class="account-password-toggle"
+                  data-target="new-password"
+                  aria-label="Show new password"
+                  title="Show password"
+                >
+                  👁
+                </button>
+
+              </div>
+            </label>
+
+
+            <label for="confirm-new-password">
+              Confirm new password
+
+              <div class="account-password-wrapper">
+
+                <input
+                  type="password"
+                  id="confirm-new-password"
+                  autocomplete="new-password"
+                  required
+                >
+
+                <button
+                  type="button"
+                  class="account-password-toggle"
+                  data-target="confirm-new-password"
+                  aria-label="Show confirm password"
+                  title="Show password"
+                >
+                  👁
+                </button>
+
+              </div>
+            </label>
+
+            <div
+              id="password-form-status"
+              class="account-status"
+              role="status"
+              aria-live="polite"
+            ></div>
+
+            <button
+              type="submit"
+              class="account-btn primary-account-btn"
+              id="change-password-btn"
+            >
+              <i class="fa-solid fa-key" aria-hidden="true"></i>
+              Change Password
+            </button>
+
+          </form>
+
+        </article>
+
+      </div>
+
+    </section>
+
 
     <section class="cta reveal" id="cta">
       <span class="eyebrow">Have a project in mind?</span><h2>Let's work together</h2><p>Whether it’s a website, a Java project, or a new idea, I’m open to meaningful collaborations.</p>
