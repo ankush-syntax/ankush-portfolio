@@ -56,7 +56,7 @@ public class SecurityConfig {
         );
 
         config.setAllowedMethods(
-                List.of("GET", "POST", "OPTIONS")
+                List.of("GET", "POST", "PUT", "OPTIONS")
         );
 
         config.setAllowedHeaders(
