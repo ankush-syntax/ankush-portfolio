@@ -34,6 +34,7 @@
     let cooldownTimer = null;
     let turnstileWidgetId = null;
 
+
     // =========================================================
     // TOKEN
     // =========================================================
@@ -53,11 +54,14 @@
             } else {
                 localStorage.removeItem(TOKEN_KEY);
             }
+
             return true;
+
         } catch {
             return false;
         }
     }
+
 
     // =========================================================
     // UI
@@ -70,15 +74,20 @@
         statusEl.classList.toggle("ok", success);
     }
 
+
     // view: "login", "register", "otp" or "account"
     function show(view) {
-        const showTabs = view === "login" || view === "register";
+
+        const showTabs =
+            view === "login" ||
+            view === "register";
 
         tabBar.hidden = !showTabs;
         otpView.hidden = view !== "otp";
         account.hidden = view !== "account";
 
         Object.keys(forms).forEach((key) => {
+
             forms[key].hidden = key !== view;
 
             tabs[key].setAttribute(
@@ -92,33 +101,548 @@
         }
     }
 
+
     function showAccount(user) {
+
         $("#acc-name").textContent = user.name;
         $("#acc-email").textContent = user.email;
 
         show("account");
     }
 
-    // Accept common ways of writing an Indian mobile number:
-    // 9016183474, 90161 83474, 09016183474, +91 9016183474, +91-9016183474, 0091 9016183474
+
+    // =========================================================
+    // MOBILE CLEANING
+    // =========================================================
+
+    // Accept common Indian mobile formats:
+    // 9016183474
+    // 90161 83474
+    // 09016183474
+    // +91 9016183474
+    // +91-9016183474
+    // 0091 9016183474
+
     function cleanMobile(value) {
-        let digits = String(value || "").replace(/\D/g, "");
+
+        let digits = String(value || "")
+            .replace(/\D/g, "");
 
         if (digits.startsWith("00")) {
             digits = digits.slice(2);
         }
 
-        if (digits.length === 12 && digits.startsWith("91")) {
+        if (
+            digits.length === 12 &&
+            digits.startsWith("91")
+        ) {
             digits = digits.slice(2);
-        } else if (digits.length === 11 && digits.startsWith("0")) {
+
+        } else if (
+            digits.length === 11 &&
+            digits.startsWith("0")
+        ) {
             digits = digits.slice(1);
         }
 
         return digits;
     }
 
+
     // =========================================================
-    // API  (retry behaviour for Render cold starts is unchanged)
+    // FORM VALIDATION
+    // =========================================================
+
+    function setFieldError(
+        input,
+        errorElement,
+        message
+    ) {
+
+        if (!input || !errorElement) {
+            return;
+        }
+
+        errorElement.textContent =
+            message || "";
+
+        input.classList.toggle(
+            "input-error",
+            Boolean(message)
+        );
+
+        input.classList.toggle(
+            "input-valid",
+            !message &&
+            input.value.trim() !== ""
+        );
+    }
+
+
+    function clearFieldState(
+        input,
+        errorElement
+    ) {
+
+        if (!input || !errorElement) {
+            return;
+        }
+
+        errorElement.textContent = "";
+
+        input.classList.remove(
+            "input-error",
+            "input-valid"
+        );
+    }
+
+
+    function isValidEmail(email) {
+
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+            .test(email);
+    }
+
+
+    // =========================================================
+    // LOGIN VALIDATION
+    // =========================================================
+
+    function validateLoginForm() {
+
+        const email = $("#login-email");
+        const password = $("#login-password");
+
+        const emailError =
+            $("#login-email-error");
+
+        const passwordError =
+            $("#login-password-error");
+
+        let valid = true;
+
+
+        // Email
+        if (!email.value.trim()) {
+
+            setFieldError(
+                email,
+                emailError,
+                "Email is required."
+            );
+
+            valid = false;
+
+        } else if (
+            !isValidEmail(email.value.trim())
+        ) {
+
+            setFieldError(
+                email,
+                emailError,
+                "Enter a valid email address."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                email,
+                emailError,
+                ""
+            );
+        }
+
+
+        // Password
+        if (!password.value) {
+
+            setFieldError(
+                password,
+                passwordError,
+                "Password is required."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                password,
+                passwordError,
+                ""
+            );
+        }
+
+
+        return valid;
+    }
+
+
+    // =========================================================
+    // REGISTER VALIDATION
+    // =========================================================
+
+    function validateRegisterForm() {
+
+        const name = $("#reg-name");
+        const email = $("#reg-email");
+        const mobile = $("#reg-mobile");
+        const password = $("#reg-password");
+        const confirmPassword =
+            $("#reg-password2");
+
+
+        const nameError =
+            $("#reg-name-error");
+
+        const emailError =
+            $("#reg-email-error");
+
+        const mobileError =
+            $("#reg-mobile-error");
+
+        const passwordError =
+            $("#reg-password-error");
+
+        const confirmError =
+            $("#reg-password2-error");
+
+
+        let valid = true;
+
+
+        // -----------------------------------------------------
+        // NAME
+        // -----------------------------------------------------
+
+        const nameValue =
+            name.value.trim();
+
+        if (!nameValue) {
+
+            setFieldError(
+                name,
+                nameError,
+                "Name is required."
+            );
+
+            valid = false;
+
+        } else if (
+            nameValue.length > 60
+        ) {
+
+            setFieldError(
+                name,
+                nameError,
+                "Name must be 60 characters or less."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                name,
+                nameError,
+                ""
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // EMAIL
+        // -----------------------------------------------------
+
+        const emailValue =
+            email.value.trim();
+
+        if (!emailValue) {
+
+            setFieldError(
+                email,
+                emailError,
+                "Email is required."
+            );
+
+            valid = false;
+
+        } else if (
+            !isValidEmail(emailValue)
+        ) {
+
+            setFieldError(
+                email,
+                emailError,
+                "Enter a valid email address."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                email,
+                emailError,
+                ""
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // MOBILE
+        // -----------------------------------------------------
+
+        const mobileValue =
+            cleanMobile(mobile.value);
+
+        if (!mobileValue) {
+
+            setFieldError(
+                mobile,
+                mobileError,
+                "Mobile number is required."
+            );
+
+            valid = false;
+
+        } else if (
+            !/^[0-9]{10}$/.test(mobileValue)
+        ) {
+
+            setFieldError(
+                mobile,
+                mobileError,
+                "Mobile number must be exactly 10 digits."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                mobile,
+                mobileError,
+                ""
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // PASSWORD
+        // -----------------------------------------------------
+
+        if (!password.value) {
+
+            setFieldError(
+                password,
+                passwordError,
+                "Password is required."
+            );
+
+            valid = false;
+
+        } else if (
+            password.value.length < 8
+        ) {
+
+            setFieldError(
+                password,
+                passwordError,
+                "Password must contain at least 8 characters."
+            );
+
+            valid = false;
+
+        } else if (
+            password.value.length > 72
+        ) {
+
+            setFieldError(
+                password,
+                passwordError,
+                "Password must not exceed 72 characters."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                password,
+                passwordError,
+                ""
+            );
+        }
+
+
+        // -----------------------------------------------------
+        // CONFIRM PASSWORD
+        // -----------------------------------------------------
+
+        if (!confirmPassword.value) {
+
+            setFieldError(
+                confirmPassword,
+                confirmError,
+                "Please confirm your password."
+            );
+
+            valid = false;
+
+        } else if (
+            password.value !==
+            confirmPassword.value
+        ) {
+
+            setFieldError(
+                confirmPassword,
+                confirmError,
+                "Passwords do not match."
+            );
+
+            valid = false;
+
+        } else {
+
+            setFieldError(
+                confirmPassword,
+                confirmError,
+                ""
+            );
+        }
+
+
+        return valid;
+    }
+
+
+    // =========================================================
+    // PASSWORD STRENGTH
+    // =========================================================
+
+    const regPassword =
+        $("#reg-password");
+
+    const passwordStrength =
+        $("#password-strength");
+
+    const passwordStrengthFill =
+        $("#password-strength-fill");
+
+    const passwordStrengthText =
+        $("#password-strength-text");
+
+
+    function updatePasswordStrength() {
+
+        if (
+            !regPassword ||
+            !passwordStrength
+        ) {
+            return;
+        }
+
+        const password =
+            regPassword.value;
+
+
+        passwordStrength.classList.remove(
+            "weak",
+            "medium",
+            "strong"
+        );
+
+
+        if (passwordStrengthFill) {
+            passwordStrengthFill.style.width =
+                "0";
+        }
+
+        if (passwordStrengthText) {
+            passwordStrengthText.textContent =
+                "";
+        }
+
+
+        if (!password) {
+            return;
+        }
+
+
+        let score = 0;
+
+
+        if (password.length >= 8) {
+            score++;
+        }
+
+        if (/[A-Z]/.test(password)) {
+            score++;
+        }
+
+        if (/[a-z]/.test(password)) {
+            score++;
+        }
+
+        if (/[0-9]/.test(password)) {
+            score++;
+        }
+
+        if (/[^A-Za-z0-9]/.test(password)) {
+            score++;
+        }
+
+
+        if (score <= 2) {
+
+            passwordStrength.classList.add(
+                "weak"
+            );
+
+            if (passwordStrengthText) {
+                passwordStrengthText.textContent =
+                    "Weak password";
+            }
+
+        } else if (score <= 4) {
+
+            passwordStrength.classList.add(
+                "medium"
+            );
+
+            if (passwordStrengthText) {
+                passwordStrengthText.textContent =
+                    "Medium password";
+            }
+
+        } else {
+
+            passwordStrength.classList.add(
+                "strong"
+            );
+
+            if (passwordStrengthText) {
+                passwordStrengthText.textContent =
+                    "Strong password";
+            }
+        }
+    }
+
+
+    if (regPassword) {
+
+        regPassword.addEventListener(
+            "input",
+            updatePasswordStrength
+        );
+    }
+
+
+    // =========================================================
+    // API
     // =========================================================
 
     async function api(
@@ -129,509 +653,1128 @@
             auth = false
         } = {}
     ) {
+
         const headers = {
             Accept: "application/json"
         };
 
+
         if (body !== null) {
-            headers["Content-Type"] = "application/json";
+
+            headers["Content-Type"] =
+                "application/json";
         }
 
+
         if (auth) {
+
             const token = getToken();
 
+
             if (!token) {
-                const error = new Error(
-                    "No saved login token. Please log in."
-                );
+
+                const error =
+                    new Error(
+                        "No saved login token. Please log in."
+                    );
+
                 error.status = 401;
+
                 throw error;
             }
 
-            headers["Authorization"] = `Bearer ${token}`;
+
+            headers["Authorization"] =
+                `Bearer ${token}`;
         }
+
 
         const maxAttempts = 3;
 
-        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+
+        for (
+            let attempt = 1;
+            attempt <= maxAttempts;
+            attempt++
+        ) {
 
             try {
-                const response = await fetch(
-                    `${API_BASE}${path}`,
-                    {
-                        method,
-                        headers,
-                        body: body !== null
-                            ? JSON.stringify(body)
-                            : undefined
-                    }
-                );
+
+                const response =
+                    await fetch(
+                        `${API_BASE}${path}`,
+                        {
+                            method,
+                            headers,
+                            body:
+                                body !== null
+                                    ? JSON.stringify(body)
+                                    : undefined
+                        }
+                    );
+
 
                 let data = null;
 
+
                 try {
-                    data = await response.json();
+
+                    data =
+                        await response.json();
+
                 } catch {
                     // No JSON response
                 }
 
-                // Render cold start / temporary server error
+
+                // Render cold start
                 if (
-                    (response.status === 502 ||
-                     response.status === 503 ||
-                     response.status === 504) &&
+                    (
+                        response.status === 502 ||
+                        response.status === 503 ||
+                        response.status === 504
+                    ) &&
                     attempt < maxAttempts
                 ) {
+
                     say(
                         `Server is waking up... retrying (${attempt}/${maxAttempts})`
                     );
 
-                    await new Promise(resolve =>
-                        setTimeout(resolve, 5000)
+
+                    await new Promise(
+                        resolve =>
+                            setTimeout(
+                                resolve,
+                                5000
+                            )
                     );
+
 
                     continue;
                 }
 
-                if (!response.ok) {
-                    const error = new Error(
-                        data?.message ||
-                        `Something went wrong (${response.status}).`
-                    );
 
-                    error.status = response.status;
+                if (!response.ok) {
+
+                    const error =
+                        new Error(
+                            data?.message ||
+                            `Something went wrong (${response.status}).`
+                        );
+
+
+                    error.status =
+                        response.status;
+
 
                     throw error;
                 }
 
+
                 return data;
+
 
             } catch (error) {
 
-                // Network/connection failure
+
+                // Network failure
                 if (
                     !error.status &&
                     attempt < maxAttempts
                 ) {
+
                     say(
                         `Server is waking up... retrying (${attempt}/${maxAttempts})`
                     );
 
-                    await new Promise(resolve =>
-                        setTimeout(resolve, 5000)
+
+                    await new Promise(
+                        resolve =>
+                            setTimeout(
+                                resolve,
+                                5000
+                            )
                     );
+
 
                     continue;
                 }
 
+
                 if (!error.status) {
+
                     throw new Error(
                         "Server is temporarily unavailable. Please try again in a moment."
                     );
                 }
 
+
                 throw error;
             }
         }
     }
 
+
     // =========================================================
-    // FORM HELPER
+    // FORM SUBMIT HELPER
     // =========================================================
 
-    async function submitForm(form, action) {
+    async function submitForm(
+        form,
+        action
+    ) {
+
         const button =
-            form.querySelector("button[type=submit]");
+            form.querySelector(
+                "button[type=submit]"
+            );
 
-        const originalText = button.textContent;
+
+        const originalText =
+            button.textContent;
+
 
         button.disabled = true;
-        button.textContent = "Please wait...";
+
+        button.textContent =
+            "Please wait...";
+
 
         try {
+
             await action();
+
         } catch (error) {
-            console.error("Authentication error:", error);
+
+            console.error(
+                "Authentication error:",
+                error
+            );
+
             say(error.message);
+
         } finally {
+
             button.disabled = false;
-            button.textContent = originalText;
+
+            button.textContent =
+                originalText;
         }
     }
 
+
     // =========================================================
-    // CLOUDFLARE TURNSTILE (login only)
+    // CLOUDFLARE TURNSTILE
+    // LOGIN ONLY
     // =========================================================
 
     function renderTurnstile() {
-        const box = $("#turnstile-widget");
 
-        if (!box) return;
+        const box =
+            $("#turnstile-widget");
 
-        if (!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith("PASTE_")) {
-            say("CAPTCHA is not configured yet (TURNSTILE_SITE_KEY in config.js).");
+
+        if (!box) {
             return;
         }
 
-        // The Cloudflare script loads asynchronously, so wait for it
+
+        if (
+            !TURNSTILE_SITE_KEY ||
+            TURNSTILE_SITE_KEY.startsWith(
+                "PASTE_"
+            )
+        ) {
+
+            say(
+                "CAPTCHA is not configured yet (TURNSTILE_SITE_KEY in config.js)."
+            );
+
+            return;
+        }
+
+
+        // Cloudflare loads asynchronously
         let waited = 0;
 
-        const timer = setInterval(() => {
-            if (window.turnstile) {
-                clearInterval(timer);
 
-                turnstileWidgetId = window.turnstile.render(box, {
-                    sitekey: TURNSTILE_SITE_KEY,
-                    theme: document.documentElement.getAttribute("data-theme") === "dark"
-                        ? "dark"
-                        : "light"
-                });
-            } else {
-                waited += 100;
+        const timer =
+            setInterval(() => {
 
-                if (waited >= 15000) {
+                if (window.turnstile) {
+
                     clearInterval(timer);
-                    say("CAPTCHA could not load. Please refresh the page.");
+
+
+                    turnstileWidgetId =
+                        window.turnstile.render(
+                            box,
+                            {
+                                sitekey:
+                                    TURNSTILE_SITE_KEY,
+
+                                theme:
+                                    document
+                                        .documentElement
+                                        .getAttribute(
+                                            "data-theme"
+                                        ) === "dark"
+                                        ? "dark"
+                                        : "light"
+                            }
+                        );
+
+                } else {
+
+                    waited += 100;
+
+
+                    if (
+                        waited >= 15000
+                    ) {
+
+                        clearInterval(timer);
+
+
+                        say(
+                            "CAPTCHA could not load. Please refresh the page."
+                        );
+                    }
                 }
-            }
-        }, 100);
+
+            }, 100);
     }
 
+
     function getTurnstileToken() {
+
         const token =
-            turnstileWidgetId !== null && window.turnstile
-                ? window.turnstile.getResponse(turnstileWidgetId)
+            turnstileWidgetId !== null &&
+            window.turnstile
+                ? window.turnstile.getResponse(
+                    turnstileWidgetId
+                )
                 : "";
 
+
         if (!token) {
-            throw new Error("Please complete the CAPTCHA.");
+
+            throw new Error(
+                "Please complete the CAPTCHA."
+            );
         }
+
 
         return token;
     }
 
-    // A Turnstile token can be used only once, so always get a fresh one
+
+    // Turnstile token can be used only once
     function resetTurnstile() {
-        if (turnstileWidgetId !== null && window.turnstile) {
-            window.turnstile.reset(turnstileWidgetId);
+
+        if (
+            turnstileWidgetId !== null &&
+            window.turnstile
+        ) {
+
+            window.turnstile.reset(
+                turnstileWidgetId
+            );
         }
     }
+
 
     // =========================================================
     // OTP RESEND COUNTDOWN
     // =========================================================
 
     function startCooldown(seconds) {
-        clearInterval(cooldownTimer);
+
+        clearInterval(
+            cooldownTimer
+        );
+
 
         let left = seconds;
 
+
         const tick = () => {
+
             if (left > 0) {
+
                 otpResend.disabled = true;
-                otpResend.textContent = `Resend OTP in ${left}s`;
+
+                otpResend.textContent =
+                    `Resend OTP in ${left}s`;
+
                 left--;
+
             } else {
-                clearInterval(cooldownTimer);
-                otpResend.disabled = false;
-                otpResend.textContent = "Resend OTP";
+
+                clearInterval(
+                    cooldownTimer
+                );
+
+                otpResend.disabled =
+                    false;
+
+                otpResend.textContent =
+                    "Resend OTP";
             }
         };
 
+
         tick();
-        cooldownTimer = setInterval(tick, 1000);
+
+        cooldownTimer =
+            setInterval(
+                tick,
+                1000
+            );
     }
+
 
     // =========================================================
     // TABS
     // =========================================================
 
-    Object.entries(tabs).forEach(([view, button]) => {
-        button.addEventListener("click", () => {
-            show(view);
-        });
-    });
+    Object.entries(tabs).forEach(
+        ([view, button]) => {
 
-
-    // =========================================================
-// LOGIN PASSWORD VISIBILITY
-// =========================================================
-
-const loginPassword = $("#login-password");
-const toggleLoginPassword = $("#toggle-login-password");
-
-if (loginPassword && toggleLoginPassword) {
-    toggleLoginPassword.addEventListener("click", () => {
-
-        const showing = loginPassword.type === "text";
-
-        loginPassword.type = showing ? "password" : "text";
-
-        toggleLoginPassword.textContent = showing ? "👁" : "🙈";
-        toggleLoginPassword.setAttribute(
-            "aria-label",
-            showing ? "Show password" : "Hide password"
-        );
-        toggleLoginPassword.setAttribute(
-            "title",
-            showing ? "Show password" : "Hide password"
-        );
-    });
-}
-
-    // =========================================================
-    // LOGIN  (email + password + CAPTCHA, no OTP)
-    // =========================================================
-
-    forms.login.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        submitForm(forms.login, async () => {
-
-            const email =
-                $("#login-email").value.trim();
-
-            const password =
-                $("#login-password").value;
-
-            if (!email || !password) {
-                throw new Error(
-                    "Email and password are required."
-                );
-            }
-
-            const turnstileToken = getTurnstileToken();
-
-            let data;
-
-            try {
-                data = await api(
-                    "/api/auth/login",
-                    {
-                        method: "POST",
-                        body: {
-                            email,
-                            password,
-                            turnstileToken
-                        }
-                    }
-                );
-            } finally {
-                resetTurnstile();
-            }
-
-            if (!data?.token) {
-                throw new Error(
-                    "Login succeeded, but the server did not return a token."
-                );
-            }
-
-            // Save JWT
-            if (!setToken(data.token)) {
-                throw new Error("Your browser is blocking storage for this site.");
-            }
-
-            // IMPORTANT:
-            // Verify the JWT before opening portfolio.
-            await api(
-                "/api/auth/me",
-                {
-                    auth: true
+            button.addEventListener(
+                "click",
+                () => {
+                    show(view);
                 }
             );
+        }
+    );
 
-            forms.login.reset();
 
-            window.location.replace(
-                "portfolio.html"
+    // =========================================================
+    // LOGIN PASSWORD VISIBILITY
+    // =========================================================
+
+    const loginPassword =
+        $("#login-password");
+
+    const toggleLoginPassword =
+        $("#toggle-login-password");
+
+
+    if (
+        loginPassword &&
+        toggleLoginPassword
+    ) {
+
+        toggleLoginPassword.addEventListener(
+            "click",
+            () => {
+
+                const showing =
+                    loginPassword.type ===
+                    "text";
+
+
+                loginPassword.type =
+                    showing
+                        ? "password"
+                        : "text";
+
+
+                toggleLoginPassword.textContent =
+                    showing
+                        ? "👁"
+                        : "🙈";
+
+
+                toggleLoginPassword.setAttribute(
+                    "aria-label",
+                    showing
+                        ? "Show password"
+                        : "Hide password"
+                );
+
+
+                toggleLoginPassword.setAttribute(
+                    "title",
+                    showing
+                        ? "Show password"
+                        : "Hide password"
+                );
+            }
+        );
+    }
+
+
+    // =========================================================
+    // REGISTER PASSWORD VISIBILITY
+    // =========================================================
+
+    function setupPasswordToggle(
+        inputId,
+        buttonId
+    ) {
+
+        const input =
+            $(`#${inputId}`);
+
+        const button =
+            $(`#${buttonId}`);
+
+
+        if (!input || !button) {
+            return;
+        }
+
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                const showing =
+                    input.type === "text";
+
+
+                input.type =
+                    showing
+                        ? "password"
+                        : "text";
+
+
+                button.textContent =
+                    showing
+                        ? "👁"
+                        : "🙈";
+
+
+                button.setAttribute(
+                    "aria-label",
+                    showing
+                        ? "Show password"
+                        : "Hide password"
+                );
+
+
+                button.setAttribute(
+                    "title",
+                    showing
+                        ? "Show password"
+                        : "Hide password"
+                );
+            }
+        );
+    }
+
+
+    setupPasswordToggle(
+        "reg-password",
+        "toggle-reg-password"
+    );
+
+
+    setupPasswordToggle(
+        "reg-password2",
+        "toggle-reg-password2"
+    );
+
+
+    // =========================================================
+    // LOGIN
+    // email + password + CAPTCHA
+    // =========================================================
+
+    forms.login.addEventListener(
+        "submit",
+        (event) => {
+
+            event.preventDefault();
+
+
+            submitForm(
+                forms.login,
+                async () => {
+
+                    const email =
+                        $("#login-email")
+                            .value
+                            .trim();
+
+
+                    const password =
+                        $("#login-password")
+                            .value;
+
+
+                    // Frontend validation
+                    if (!validateLoginForm()) {
+                        return;
+                    }
+
+
+                    const turnstileToken =
+                        getTurnstileToken();
+
+
+                    let data;
+
+
+                    try {
+
+                        data =
+                            await api(
+                                "/api/auth/login",
+                                {
+                                    method: "POST",
+
+                                    body: {
+                                        email,
+                                        password,
+                                        turnstileToken
+                                    }
+                                }
+                            );
+
+                    } finally {
+
+                        resetTurnstile();
+                    }
+
+
+                    if (!data?.token) {
+
+                        throw new Error(
+                            "Login succeeded, but the server did not return a token."
+                        );
+                    }
+
+
+                    // Save JWT
+                    if (
+                        !setToken(data.token)
+                    ) {
+
+                        throw new Error(
+                            "Your browser is blocking storage for this site."
+                        );
+                    }
+
+
+                    // Verify JWT before entering portfolio
+                    await api(
+                        "/api/auth/me",
+                        {
+                            auth: true
+                        }
+                    );
+
+
+                    forms.login.reset();
+
+
+                    window.location.replace(
+                        "portfolio.html"
+                    );
+                }
             );
-        });
-    });
+        }
+    );
+
 
     // =========================================================
-    // REGISTER, step 1: send the OTP
+    // REGISTER
+    // STEP 1: SEND OTP
     // =========================================================
 
-    forms.register.addEventListener("submit", (event) => {
-        event.preventDefault();
+    forms.register.addEventListener(
+        "submit",
+        (event) => {
 
-        submitForm(forms.register, async () => {
+            event.preventDefault();
 
-            const name =
-                $("#reg-name").value.trim();
 
-            const email =
-                $("#reg-email").value.trim();
+            submitForm(
+                forms.register,
+                async () => {
 
-            const mobile =
-                cleanMobile($("#reg-mobile").value);
+                    const name =
+                        $("#reg-name")
+                            .value
+                            .trim();
+
+
+                    const email =
+                        $("#reg-email")
+                            .value
+                            .trim();
+
+
+                    const mobile =
+                        cleanMobile(
+                            $("#reg-mobile")
+                                .value
+                        );
+
+
+                    const password =
+                        $("#reg-password")
+                            .value;
+
+
+                    const confirmPassword =
+                        $("#reg-password2")
+                            .value;
+
+
+                    // Frontend validation
+                    if (
+                        !validateRegisterForm()
+                    ) {
+                        return;
+                    }
+
+
+                    const data =
+                        await api(
+                            "/api/auth/register",
+                            {
+                                method: "POST",
+
+                                body: {
+                                    name,
+                                    email,
+                                    mobile,
+                                    password
+                                }
+                            }
+                        );
+
+
+                    // No JWT yet.
+                    // Account is created after OTP verification.
+
+                    pendingEmail =
+                        email;
+
+
+                    otpEmail.textContent =
+                        data?.email ||
+                        email;
+
+
+                    otpInput.value = "";
+
+
+                    forms.register.reset();
+
+
+                    // Reset password strength UI
+                    updatePasswordStrength();
+
+
+                    show("otp");
+
+
+                    say(
+                        data?.message ||
+                        "OTP sent to your email.",
+                        true
+                    );
+
+
+                    startCooldown(
+                        RESEND_COOLDOWN_SECONDS
+                    );
+
+
+                    otpInput.focus();
+                }
+            );
+        }
+    );
+
+
+    // =========================================================
+    // LIVE VALIDATION
+    // =========================================================
+
+    $("#login-email")?.addEventListener(
+        "blur",
+        validateLoginForm
+    );
+
+
+    $("#login-password")?.addEventListener(
+        "blur",
+        validateLoginForm
+    );
+
+
+    $("#reg-name")?.addEventListener(
+        "blur",
+        validateRegisterForm
+    );
+
+
+    $("#reg-email")?.addEventListener(
+        "blur",
+        validateRegisterForm
+    );
+
+
+    $("#reg-mobile")?.addEventListener(
+        "blur",
+        validateRegisterForm
+    );
+
+
+    $("#reg-password")?.addEventListener(
+        "blur",
+        validateRegisterForm
+    );
+
+
+    $("#reg-password2")?.addEventListener(
+        "blur",
+        validateRegisterForm
+    );
+
+
+    // Confirm password live validation
+    $("#reg-password2")?.addEventListener(
+        "input",
+        () => {
 
             const password =
                 $("#reg-password").value;
 
+
             const confirmPassword =
                 $("#reg-password2").value;
 
-            if (password !== confirmPassword) {
-                throw new Error(
-                    "Passwords do not match."
+
+            const errorElement =
+                $("#reg-password2-error");
+
+
+            if (!confirmPassword) {
+
+                clearFieldState(
+                    $("#reg-password2"),
+                    errorElement
                 );
+
+                return;
             }
 
-            if (!/^[0-9]{10}$/.test(mobile)) {
-                throw new Error(
+
+            if (
+                password !==
+                confirmPassword
+            ) {
+
+                setFieldError(
+                    $("#reg-password2"),
+                    errorElement,
+                    "Passwords do not match."
+                );
+
+            } else {
+
+                setFieldError(
+                    $("#reg-password2"),
+                    errorElement,
+                    ""
+                );
+            }
+        }
+    );
+
+
+    // Mobile live validation
+    $("#reg-mobile")?.addEventListener(
+        "input",
+        () => {
+
+            const input =
+                $("#reg-mobile");
+
+            const value =
+                cleanMobile(input.value);
+
+            const errorElement =
+                $("#reg-mobile-error");
+
+
+            if (!value) {
+
+                clearFieldState(
+                    input,
+                    errorElement
+                );
+
+                return;
+            }
+
+
+            if (
+                /^[0-9]{10}$/.test(value)
+            ) {
+
+                setFieldError(
+                    input,
+                    errorElement,
+                    ""
+                );
+
+            } else {
+
+                setFieldError(
+                    input,
+                    errorElement,
                     "Mobile number must be exactly 10 digits."
                 );
             }
+        }
+    );
 
-            const data = await api(
-                "/api/auth/register",
-                {
-                    method: "POST",
-                    body: {
-                        name,
-                        email,
-                        mobile,
-                        password
-                    }
-                }
-            );
-
-            // No token yet: the account is created only after the OTP is verified
-            pendingEmail = email;
-            otpEmail.textContent = data?.email || email;
-            otpInput.value = "";
-
-            forms.register.reset();
-
-            show("otp");
-            say(data?.message || "OTP sent to your email.", true);
-            startCooldown(RESEND_COOLDOWN_SECONDS);
-            otpInput.focus();
-        });
-    });
 
     // =========================================================
-    // REGISTER, step 2: verify the OTP
+    // REGISTER STEP 2
+    // VERIFY OTP
     // =========================================================
 
-    otpInput.addEventListener("input", () => {
-        otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
-    });
+    otpInput.addEventListener(
+        "input",
+        () => {
 
-    otpForm.addEventListener("submit", (event) => {
-        event.preventDefault();
+            otpInput.value =
+                otpInput.value
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
+        }
+    );
 
-        submitForm(otpForm, async () => {
 
-            const otp = otpInput.value.trim();
+    otpForm.addEventListener(
+        "submit",
+        (event) => {
 
-            if (!/^[0-9]{6}$/.test(otp)) {
-                throw new Error(
-                    "Enter the 6-digit OTP."
-                );
-            }
+            event.preventDefault();
 
-            const data = await api(
-                "/api/auth/verify-otp",
-                {
-                    method: "POST",
-                    body: {
-                        email: pendingEmail,
-                        otp
+
+            submitForm(
+                otpForm,
+                async () => {
+
+                    const otp =
+                        otpInput.value.trim();
+
+
+                    if (
+                        !/^[0-9]{6}$/.test(otp)
+                    ) {
+
+                        throw new Error(
+                            "Enter the 6-digit OTP."
+                        );
                     }
+
+
+                    const data =
+                        await api(
+                            "/api/auth/verify-otp",
+                            {
+                                method: "POST",
+
+                                body: {
+                                    email:
+                                        pendingEmail,
+                                    otp
+                                }
+                            }
+                        );
+
+
+                    if (!data?.token) {
+
+                        throw new Error(
+                            "Verification succeeded, but the server did not return a token."
+                        );
+                    }
+
+
+                    if (
+                        !setToken(data.token)
+                    ) {
+
+                        throw new Error(
+                            "Your browser is blocking storage for this site."
+                        );
+                    }
+
+
+                    // Verify JWT before entering portfolio
+                    await api(
+                        "/api/auth/me",
+                        {
+                            auth: true
+                        }
+                    );
+
+
+                    say(
+                        "Email verified. Opening your portfolio...",
+                        true
+                    );
+
+
+                    clearInterval(
+                        cooldownTimer
+                    );
+
+
+                    pendingEmail = "";
+
+
+                    window.location.replace(
+                        "portfolio.html"
+                    );
                 }
             );
+        }
+    );
 
-            if (!data?.token) {
-                throw new Error(
-                    "Verification succeeded, but the server did not return a token."
+
+    // =========================================================
+    // RESEND OTP
+    // =========================================================
+
+    otpResend.addEventListener(
+        "click",
+        async () => {
+
+            if (!pendingEmail) {
+                return;
+            }
+
+
+            otpResend.disabled = true;
+
+
+            try {
+
+                const data =
+                    await api(
+                        "/api/auth/resend-otp",
+                        {
+                            method: "POST",
+
+                            body: {
+                                email:
+                                    pendingEmail
+                            }
+                        }
+                    );
+
+
+                say(
+                    data?.message ||
+                    "A new OTP has been sent.",
+                    true
                 );
-            }
 
-            if (!setToken(data.token)) {
-                throw new Error("Your browser is blocking storage for this site.");
-            }
 
-            // Verify JWT before entering portfolio
-            await api(
-                "/api/auth/me",
-                {
-                    auth: true
-                }
+                startCooldown(
+                    RESEND_COOLDOWN_SECONDS
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Resend OTP error:",
+                    error
+                );
+
+
+                say(error.message);
+
+
+                // Server may return:
+                // "Please wait 42 seconds..."
+
+                const match =
+                    /(\d+)\s*second/i
+                        .exec(
+                            error.message
+                        );
+
+
+                const seconds =
+                    error.status === 429
+                        ? (
+                            match
+                                ? Number(match[1])
+                                : RESEND_COOLDOWN_SECONDS
+                        )
+                        : 5;
+
+
+                startCooldown(seconds);
+            }
+        }
+    );
+
+
+    // =========================================================
+    // OTP BACK
+    // =========================================================
+
+    otpBack.addEventListener(
+        "click",
+        () => {
+
+            clearInterval(
+                cooldownTimer
             );
 
-            say("Email verified. Opening your portfolio...", true);
 
-            clearInterval(cooldownTimer);
             pendingEmail = "";
 
-            window.location.replace(
-                "portfolio.html"
-            );
-        });
-    });
+            otpInput.value = "";
 
-    otpResend.addEventListener("click", async () => {
-        if (!pendingEmail) return;
 
-        otpResend.disabled = true;
-
-        try {
-            const data = await api(
-                "/api/auth/resend-otp",
-                {
-                    method: "POST",
-                    body: {
-                        email: pendingEmail
-                    }
-                }
-            );
-
-            say(data?.message || "A new OTP has been sent.", true);
-            startCooldown(RESEND_COOLDOWN_SECONDS);
-
-        } catch (error) {
-            console.error("Resend OTP error:", error);
-            say(error.message);
-
-            // "Please wait 42 seconds ..." from the server sets the countdown
-            const match = /(\d+)\s*second/i.exec(error.message);
-
-            const seconds =
-                error.status === 429
-                    ? (match ? Number(match[1]) : RESEND_COOLDOWN_SECONDS)
-                    : 5;
-
-            startCooldown(seconds);
+            show("register");
         }
-    });
+    );
 
-    otpBack.addEventListener("click", () => {
-        clearInterval(cooldownTimer);
-
-        pendingEmail = "";
-        otpInput.value = "";
-
-        show("register");
-    });
 
     // =========================================================
     // LOGOUT
     // =========================================================
 
-    const logoutButton = $("#logout-btn");
+    const logoutButton =
+        $("#logout-btn");
+
 
     if (logoutButton) {
-        logoutButton.addEventListener("click", () => {
 
-            setToken(null);
+        logoutButton.addEventListener(
+            "click",
+            () => {
 
-            window.location.replace(
-                "index.html"
-            );
-        });
+                setToken(null);
+
+
+                window.location.replace(
+                    "index.html"
+                );
+            }
+        );
     }
+
 
     // =========================================================
     // INITIAL AUTH CHECK
@@ -641,13 +1784,18 @@ if (loginPassword && toggleLoginPassword) {
 
         show("login");
 
+
         renderTurnstile();
 
-        const token = getToken();
+
+        const token =
+            getToken();
+
 
         if (!token) {
             return;
         }
+
 
         try {
 
@@ -658,20 +1806,31 @@ if (loginPassword && toggleLoginPassword) {
                 }
             );
 
+
             window.location.replace(
                 "portfolio.html"
             );
 
+
         } catch (error) {
 
-            if (error.status === 401) {
+
+            if (
+                error.status === 401
+            ) {
+
                 setToken(null);
+
 
                 say(
                     "Your session has expired. Please log in again."
                 );
+
             } else {
-                say(error.message);
+
+                say(
+                    error.message
+                );
             }
         }
 

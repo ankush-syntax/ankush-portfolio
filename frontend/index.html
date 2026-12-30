@@ -85,6 +85,7 @@
         </button>
       </div>
 
+
       <!-- ==================== LOGIN ==================== -->
 
       <form
@@ -95,36 +96,51 @@
 
         <label for="login-email">
           Email
+
           <input
             type="email"
             id="login-email"
             autocomplete="email"
             required
           >
+
+          <small
+            id="login-email-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
         </label>
 
-      <label for="login-password">
-  Password
 
-  <div class="password-wrapper">
-    <input
-      type="password"
-      id="login-password"
-      autocomplete="current-password"
-      required
-    >
+        <label for="login-password">
+          Password
 
-    <button
-      type="button"
-      id="toggle-login-password"
-      class="password-toggle"
-      aria-label="Show password"
-      title="Show password"
-    >
-      👁
-    </button>
-  </div>
-</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="login-password"
+              autocomplete="current-password"
+              required
+            >
+
+            <button
+              type="button"
+              id="toggle-login-password"
+              class="password-toggle"
+              aria-label="Show password"
+              title="Show password"
+            >
+              👁
+            </button>
+          </div>
+
+          <small
+            id="login-password-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
+        </label>
+
 
         <!-- Cloudflare Turnstile -->
         <div
@@ -132,14 +148,17 @@
           class="turnstile-box"
         ></div>
 
+
         <button
           type="submit"
           class="cta-btn"
+          id="login-submit"
         >
           Log in
         </button>
 
       </form>
+
 
       <!-- ==================== REGISTER ==================== -->
 
@@ -152,6 +171,7 @@
 
         <label for="reg-name">
           Name
+
           <input
             type="text"
             id="reg-name"
@@ -159,63 +179,144 @@
             maxlength="60"
             required
           >
+
+          <small
+            id="reg-name-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
         </label>
+
 
         <label for="reg-email">
           Email
+
           <input
             type="email"
             id="reg-email"
             autocomplete="email"
             required
           >
+
+          <small
+            id="reg-email-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
         </label>
+
 
         <label for="reg-mobile">
           Mobile Number
+
           <input
             type="tel"
             id="reg-mobile"
             name="mobile"
             autocomplete="tel"
-            inputmode="tel"
+            inputmode="numeric"
             maxlength="10"
+            pattern="[0-9]{10}"
             required
           >
+
+          <small
+            id="reg-mobile-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
         </label>
 
+
+        <!-- Register Password -->
         <label for="reg-password">
           Password (8 or more characters)
-          <input
-            type="password"
-            id="reg-password"
-            autocomplete="new-password"
-            minlength="8"
-            maxlength="72"
-            required
+
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="reg-password"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="72"
+              required
+            >
+
+            <button
+              type="button"
+              id="toggle-reg-password"
+              class="password-toggle"
+              aria-label="Show password"
+              title="Show password"
+            >
+              👁
+            </button>
+          </div>
+
+          <!-- Password strength -->
+          <div
+            id="password-strength"
+            class="password-strength"
+            aria-live="polite"
           >
+            <div class="password-strength-bar">
+              <span id="password-strength-fill"></span>
+            </div>
+
+            <small id="password-strength-text"></small>
+          </div>
+
+          <small
+            id="reg-password-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
         </label>
 
+
+        <!-- Confirm Password -->
         <label for="reg-password2">
           Confirm password
-          <input
-            type="password"
-            id="reg-password2"
-            autocomplete="new-password"
-            minlength="8"
-            maxlength="72"
-            required
-          >
+
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="reg-password2"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="72"
+              required
+            >
+
+            <button
+              type="button"
+              id="toggle-reg-password2"
+              class="password-toggle"
+              aria-label="Show password"
+              title="Show password"
+            >
+              👁
+            </button>
+          </div>
+
+          <small
+            id="reg-password2-error"
+            class="field-message"
+            aria-live="polite"
+          ></small>
         </label>
+
 
         <button
           type="submit"
           class="cta-btn"
+          id="register-submit"
         >
           Create account
         </button>
 
       </form>
+
 
       <!-- ==================== OTP VERIFICATION ==================== -->
 
@@ -283,6 +384,7 @@
 
       </div>
 
+
       <!-- ==================== ACCOUNT ==================== -->
 
       <div
@@ -307,6 +409,7 @@
         </button>
 
       </div>
+
 
       <!-- Status / Error Messages -->
 
