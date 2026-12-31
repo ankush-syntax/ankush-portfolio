@@ -157,6 +157,16 @@
           Log in
         </button>
 
+        <div class="forgot-password-link-wrap">
+          <button
+            type="button"
+            id="forgot-password-link"
+            class="link-btn"
+          >
+            Forgot password?
+          </button>
+        </div>
+
       </form>
 
 
@@ -380,6 +390,215 @@
             Use a different email
           </button>
 
+        </div>
+
+      </div>
+
+
+      <!-- ==================== FORGOT PASSWORD ==================== -->
+
+      <div
+        id="forgot-view"
+        class="otp-view forgot-view"
+        hidden
+      >
+
+        <!-- Step 1: Email + CAPTCHA -->
+        <div id="forgot-email-step">
+
+          <h1>Forgot password?</h1>
+
+          <p>
+            Enter your email address and we'll send you a 6-digit
+            password reset code.
+          </p>
+
+          <form id="forgot-email-form" novalidate>
+
+            <label for="forgot-email">
+              Email
+
+              <input
+                type="email"
+                id="forgot-email"
+                autocomplete="email"
+                required
+              >
+
+              <small
+                id="forgot-email-error"
+                class="field-message"
+                aria-live="polite"
+              ></small>
+            </label>
+
+            <div
+              id="forgot-turnstile-widget"
+              class="turnstile-box"
+            ></div>
+
+            <button
+              type="submit"
+              class="cta-btn"
+            >
+              Send reset code
+            </button>
+
+          </form>
+
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div id="forgot-otp-step" hidden>
+
+          <h1>Verify your email</h1>
+
+          <p>
+            We sent a 6-digit password reset code to
+            <strong id="forgot-otp-email"></strong>.
+            It expires in 5 minutes.
+          </p>
+
+          <form id="forgot-otp-form">
+
+            <label for="forgot-otp-input">
+              6-digit code
+
+              <input
+                type="text"
+                id="forgot-otp-input"
+                class="otp-input"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                placeholder="000000"
+                required
+              >
+            </label>
+
+            <button
+              type="submit"
+              class="cta-btn"
+            >
+              Verify code
+            </button>
+
+          </form>
+
+          <div class="otp-actions">
+            <button
+              type="button"
+              id="forgot-otp-resend"
+              class="link-btn"
+              disabled
+            >
+              Resend code
+            </button>
+
+            <button
+              type="button"
+              id="forgot-otp-back"
+              class="link-btn"
+            >
+              Use a different email
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Step 3: New password -->
+        <div id="reset-password-step" hidden>
+
+          <h1>Create new password</h1>
+
+          <p>
+            Choose a new password for your account.
+          </p>
+
+          <form id="reset-password-form" novalidate>
+
+            <label for="reset-password">
+              New password
+
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="reset-password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  maxlength="72"
+                  required
+                >
+
+                <button
+                  type="button"
+                  id="toggle-reset-password"
+                  class="password-toggle"
+                  aria-label="Show password"
+                  title="Show password"
+                >
+                  👁
+                </button>
+              </div>
+
+              <small
+                id="reset-password-error"
+                class="field-message"
+                aria-live="polite"
+              ></small>
+            </label>
+
+            <label for="reset-password2">
+              Confirm new password
+
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="reset-password2"
+                  autocomplete="new-password"
+                  minlength="8"
+                  maxlength="72"
+                  required
+                >
+
+                <button
+                  type="button"
+                  id="toggle-reset-password2"
+                  class="password-toggle"
+                  aria-label="Show password"
+                  title="Show password"
+                >
+                  👁
+                </button>
+              </div>
+
+              <small
+                id="reset-password2-error"
+                class="field-message"
+                aria-live="polite"
+              ></small>
+            </label>
+
+            <button
+              type="submit"
+              class="cta-btn"
+            >
+              Reset password
+            </button>
+
+          </form>
+
+        </div>
+
+        <div class="otp-actions">
+          <button
+            type="button"
+            id="forgot-back-login"
+            class="link-btn"
+          >
+            Back to login
+          </button>
         </div>
 
       </div>

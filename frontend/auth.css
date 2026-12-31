@@ -301,3 +301,31 @@
     right: 8px;
   }
 }
+
+
+/* Forgot password */
+.forgot-password-link-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: .7rem;
+}
+
+.forgot-view h1 {
+  margin-bottom: .5rem;
+}
+
+.forgot-view p {
+  margin-bottom: 1rem;
+}
+
+.forgot-view form {
+  text-align: left;
+}
+
+.forgot-view .turnstile-box {
+  margin-top: .8rem;
+}
+
+.forgot-view .otp-actions {
+  margin-top: 1rem;
+}

@@ -28,10 +28,32 @@
     const otpResend = $("#otp-resend");
     const otpBack = $("#otp-back");
 
-    // Email used for the registration that is waiting for its OTP
+    const forgotView = $("#forgot-view");
+    const forgotEmailForm = $("#forgot-email-form");
+    const forgotEmailInput = $("#forgot-email");
+    const forgotOtpStep = $("#forgot-otp-step");
+    const forgotEmailStep = $("#forgot-email-step");
+    const forgotOtpForm = $("#forgot-otp-form");
+    const forgotOtpInput = $("#forgot-otp-input");
+    const forgotOtpEmail = $("#forgot-otp-email");
+    const forgotOtpResend = $("#forgot-otp-resend");
+    const forgotOtpBack = $("#forgot-otp-back");
+    const resetPasswordStep = $("#reset-password-step");
+    const resetPasswordForm = $("#reset-password-form");
+    const resetPasswordInput = $("#reset-password");
+    const resetPasswordConfirm = $("#reset-password2");
+    const forgotBackLogin = $("#forgot-back-login");
+
+    // Registration OTP state
     let pendingEmail = "";
     let cooldownTimer = null;
     let turnstileWidgetId = null;
+
+    // Password reset state
+    let forgotEmail = "";
+    let resetToken = "";
+    let forgotCooldownTimer = null;
+    let forgotTurnstileWidgetId = null;
 
 
     // =========================================================
@@ -83,7 +105,7 @@
 
         tabBar.hidden = !showTabs;
         otpView.hidden = view !== "otp";
-        account.hidden = view !== "account";
+        forgotView.hidden = view !== "forgot";
 
         Object.keys(forms).forEach((key) => {
 
@@ -984,6 +1006,88 @@
     }
 
 
+    function renderForgotTurnstile() {
+
+        const box = $("#forgot-turnstile-widget");
+
+        if (!box || !TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith("PASTE_")) {
+            return;
+        }
+
+        if (forgotTurnstileWidgetId !== null && window.turnstile) {
+            return;
+        }
+
+        let waited = 0;
+
+        const timer = setInterval(() => {
+            if (window.turnstile) {
+                clearInterval(timer);
+
+                forgotTurnstileWidgetId = window.turnstile.render(
+                    box,
+                    {
+                        sitekey: TURNSTILE_SITE_KEY,
+                        theme: document.documentElement.getAttribute("data-theme") === "dark"
+                            ? "dark"
+                            : "light"
+                    }
+                );
+            } else {
+                waited += 100;
+                if (waited >= 15000) {
+                    clearInterval(timer);
+                    say("CAPTCHA could not load. Please refresh the page.");
+                }
+            }
+        }, 100);
+    }
+
+
+    function getForgotTurnstileToken() {
+
+        const token =
+            forgotTurnstileWidgetId !== null && window.turnstile
+                ? window.turnstile.getResponse(forgotTurnstileWidgetId)
+                : "";
+
+        if (!token) {
+            throw new Error("Please complete the CAPTCHA.");
+        }
+
+        return token;
+    }
+
+
+    function resetForgotTurnstile() {
+        if (forgotTurnstileWidgetId !== null && window.turnstile) {
+            window.turnstile.reset(forgotTurnstileWidgetId);
+        }
+    }
+
+
+    function startForgotCooldown(seconds) {
+        clearInterval(forgotCooldownTimer);
+
+        let left = seconds;
+
+        const tick = () => {
+            if (left > 0) {
+                forgotOtpResend.disabled = true;
+                forgotOtpResend.textContent = `Resend code in ${left}s`;
+                left--;
+            } else {
+                clearInterval(forgotCooldownTimer);
+                forgotOtpResend.disabled = false;
+                forgotOtpResend.textContent = "Resend code";
+            }
+        };
+
+        tick();
+        forgotCooldownTimer = setInterval(tick, 1000);
+    }
+
+
     // =========================================================
     // OTP RESEND COUNTDOWN
     // =========================================================
@@ -1746,6 +1850,260 @@
 
 
             show("register");
+        }
+    );
+
+
+    // =========================================================
+    // FORGOT PASSWORD
+    // =========================================================
+
+    function showForgotStep(step) {
+        forgotEmailStep.hidden = step !== "email";
+        forgotOtpStep.hidden = step !== "otp";
+        resetPasswordStep.hidden = step !== "password";
+    }
+
+
+    $("#forgot-password-link")?.addEventListener(
+        "click",
+        () => {
+            show("forgot");
+            showForgotStep("email");
+            forgotEmailInput.value = "";
+            forgotEmail = "";
+            resetToken = "";
+            renderForgotTurnstile();
+            forgotEmailInput.focus();
+        }
+    );
+
+
+    forgotEmailForm?.addEventListener(
+        "submit",
+        (event) => {
+            event.preventDefault();
+
+            submitForm(
+                forgotEmailForm,
+                async () => {
+                    const email = forgotEmailInput.value.trim();
+
+                    if (!isValidEmail(email)) {
+                        setFieldError(
+                            forgotEmailInput,
+                            $("#forgot-email-error"),
+                            "Enter a valid email address."
+                        );
+                        return;
+                    }
+
+                    setFieldError(
+                        forgotEmailInput,
+                        $("#forgot-email-error"),
+                        ""
+                    );
+
+                    const turnstileToken = getForgotTurnstileToken();
+
+                    const data = await api(
+                        "/api/auth/forgot-password",
+                        {
+                            method: "POST",
+                            body: {
+                                email,
+                                turnstileToken
+                            }
+                        }
+                    );
+
+                    forgotEmail = email;
+                    forgotOtpEmail.textContent = email;
+                    forgotOtpInput.value = "";
+
+                    resetForgotTurnstile();
+                    showForgotStep("otp");
+                    say(
+                        data?.message ||
+                        "If an account exists for that email, a password reset code has been sent.",
+                        true
+                    );
+                    startForgotCooldown(RESEND_COOLDOWN_SECONDS);
+                    forgotOtpInput.focus();
+                }
+            );
+        }
+    );
+
+
+    forgotOtpInput?.addEventListener(
+        "input",
+        () => {
+            forgotOtpInput.value = forgotOtpInput.value
+                .replace(/\D/g, "")
+                .slice(0, 6);
+        }
+    );
+
+
+    forgotOtpForm?.addEventListener(
+        "submit",
+        (event) => {
+            event.preventDefault();
+
+            submitForm(
+                forgotOtpForm,
+                async () => {
+                    const otp = forgotOtpInput.value.trim();
+
+                    if (!/^[0-9]{6}$/.test(otp)) {
+                        throw new Error("Enter the 6-digit OTP.");
+                    }
+
+                    const data = await api(
+                        "/api/auth/verify-reset-otp",
+                        {
+                            method: "POST",
+                            body: {
+                                email: forgotEmail,
+                                otp
+                            }
+                        }
+                    );
+
+                    if (!data?.resetToken) {
+                        throw new Error("OTP verified, but the reset session could not be created.");
+                    }
+
+                    resetToken = data.resetToken;
+                    clearInterval(forgotCooldownTimer);
+                    showForgotStep("password");
+                    say("Code verified. Create your new password.", true);
+                    resetPasswordInput.focus();
+                }
+            );
+        }
+    );
+
+
+    forgotOtpResend?.addEventListener(
+        "click",
+        async () => {
+            if (!forgotEmail) return;
+
+            forgotOtpResend.disabled = true;
+
+            try {
+                const data = await api(
+                    "/api/auth/resend-reset-otp",
+                    {
+                        method: "POST",
+                        body: {
+                            email: forgotEmail
+                        }
+                    }
+                );
+
+                say(data?.message || "A new password reset code has been sent.", true);
+                startForgotCooldown(RESEND_COOLDOWN_SECONDS);
+            } catch (error) {
+                console.error("Password reset resend error:", error);
+                say(error.message);
+
+                const match = /(\d+)\s*second/i.exec(error.message);
+                const seconds = error.status === 429
+                    ? (match ? Number(match[1]) : RESEND_COOLDOWN_SECONDS)
+                    : 5;
+
+                startForgotCooldown(seconds);
+            }
+        }
+    );
+
+
+    forgotOtpBack?.addEventListener(
+        "click",
+        () => {
+            clearInterval(forgotCooldownTimer);
+            showForgotStep("email");
+            resetToken = "";
+            renderForgotTurnstile();
+            forgotEmailInput.focus();
+        }
+    );
+
+
+    resetPasswordForm?.addEventListener(
+        "submit",
+        (event) => {
+            event.preventDefault();
+
+            submitForm(
+                resetPasswordForm,
+                async () => {
+                    const password = resetPasswordInput.value;
+                    const confirm = resetPasswordConfirm.value;
+
+                    if (password.length < 8 || password.length > 72) {
+                        throw new Error("Password must be between 8 and 72 characters.");
+                    }
+
+                    if (password !== confirm) {
+                        throw new Error("Passwords do not match.");
+                    }
+
+                    if (!resetToken || !forgotEmail) {
+                        throw new Error("Your password reset session has expired. Please start again.");
+                    }
+
+                    const data = await api(
+                        "/api/auth/reset-password",
+                        {
+                            method: "POST",
+                            body: {
+                                email: forgotEmail,
+                                resetToken,
+                                newPassword: password
+                            }
+                        }
+                    );
+
+                    resetPasswordForm.reset();
+                    resetToken = "";
+                    forgotEmail = "";
+                    clearInterval(forgotCooldownTimer);
+                    show("login");
+                    say(
+                        data?.message || "Password reset successfully. Please log in again.",
+                        true
+                    );
+                    $("#login-email").focus();
+                }
+            );
+        }
+    );
+
+
+    setupPasswordToggle(
+        "reset-password",
+        "toggle-reset-password"
+    );
+
+
+    setupPasswordToggle(
+        "reset-password2",
+        "toggle-reset-password2"
+    );
+
+
+    forgotBackLogin?.addEventListener(
+        "click",
+        () => {
+            clearInterval(forgotCooldownTimer);
+            resetToken = "";
+            forgotEmail = "";
+            show("login");
+            $("#login-email").focus();
         }
     );
 
