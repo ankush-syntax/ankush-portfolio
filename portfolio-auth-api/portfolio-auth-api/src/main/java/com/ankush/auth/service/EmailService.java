@@ -75,7 +75,7 @@ public class EmailService {
 
         Map<String, Object> requestBody = Map.of(
                 "sender", Map.of(
-                        "name", "Ankush Portfolio",
+                        "name", "Ankush Patel | Portfolio | DoNotReply",
                         "email", from
                 ),
                 "to", new Object[]{
