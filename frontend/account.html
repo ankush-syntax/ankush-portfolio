@@ -17,6 +17,19 @@
 
     <!-- Existing portfolio styles -->
     <link rel="stylesheet" href="style.css">
+    
+    <script>
+    /* Apply the saved or system theme before the page paints */
+    (function () {
+        try {
+            var t = localStorage.getItem("theme");
+            if (t !== "light" && t !== "dark") {
+                t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+    })();
+</script>
 
     <!-- Account page styles -->
     <style>
@@ -530,7 +543,7 @@
             href="portfolio.html"
             class="account-brand"
         >
-            Ankush Patel
+            Ankush
         </a>
 
         <nav class="account-topbar-actions">
