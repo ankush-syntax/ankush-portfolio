@@ -17,6 +17,7 @@
 
     <!-- Existing portfolio styles -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
     
     <script>
     /* Apply the saved or system theme before the page paints */
@@ -39,7 +40,7 @@
 
         .account-page {
             min-height: 100vh;
-            padding: 7rem 1.5rem 4rem;
+            padding: 3rem 1.5rem 4rem;
             background: var(--surface-alt);
         }
 
@@ -410,78 +411,6 @@
 
 
         /* =====================================================
-           TOP NAV
-        ===================================================== */
-
-        .account-topbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-
-            z-index: 1000;
-
-            background: var(--surface);
-            border-bottom: 1px solid var(--line);
-
-            box-shadow: 0 3px 15px rgba(0, 0, 0, .05);
-        }
-
-        .account-topbar-inner {
-            width: min(100%, 1100px);
-            min-height: 68px;
-
-            margin: 0 auto;
-            padding: 0 1.5rem;
-
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .account-brand {
-            color: var(--brown-dark);
-
-            font-size: 1.1rem;
-            font-weight: 800;
-
-            text-decoration: none;
-        }
-
-        .account-topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: .6rem;
-        }
-
-        .account-topbar-link {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-
-            padding: .55rem .8rem;
-
-            border-radius: 7px;
-
-            color: var(--brown-dark);
-            text-decoration: none;
-
-            font-size: .88rem;
-            font-weight: 700;
-
-            transition:
-                background .2s,
-                color .2s;
-        }
-
-        .account-topbar-link:hover {
-            background: var(--bg-alt);
-            color: var(--accent);
-        }
-
-
-        /* =====================================================
            RESPONSIVE
         ===================================================== */
 
@@ -499,19 +428,7 @@
         @media (max-width: 560px) {
 
             .account-page {
-                padding: 6rem 1rem 3rem;
-            }
-
-            .account-topbar-inner {
-                padding: 0 1rem;
-            }
-
-            .account-brand {
-                font-size: 1rem;
-            }
-
-            .account-topbar-link span {
-                display: none;
+                padding: 2rem 1rem 3rem;
             }
 
             .account-page-card {
@@ -535,41 +452,27 @@
      TOP NAVIGATION
 ====================================================== -->
 
-<header class="account-topbar">
-
-    <div class="account-topbar-inner">
-
-        <a
-            href="portfolio.html"
-            class="account-brand"
-        >
-            Ankush
-        </a>
-
-        <nav class="account-topbar-actions">
-
-            <a
-                href="portfolio.html"
-                class="account-topbar-link"
-            >
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                <span>Back to Portfolio</span>
-            </a>
-
-            <a
-                href="#"
-                class="account-topbar-link"
-                id="logout-link"
-            >
-                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                <span>Log out</span>
-            </a>
-
-        </nav>
-
-    </div>
-
-</header>
+<header class="navbar" id="top">
+    <a class="logo notranslate" href="portfolio.html#home" aria-label="Ankush Patel home">ANKUSH<span>.</span></a>
+    <button class="hamburger" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+    <nav aria-label="Main">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="portfolio.html#home" class="nav-item">Home</a></li>
+        <li><a href="portfolio.html#about" class="nav-item">About</a></li>
+        <li><a href="portfolio.html#skills" class="nav-item">Skills</a></li>
+        <li><a href="portfolio.html#projects" class="nav-item">Projects</a></li>
+        <li><a href="portfolio.html#gallery" class="nav-item" id="gallery-link">Gallery</a></li>
+        <li><a href="portfolio.html#feedback" class="nav-item">Inquiry</a></li>
+        <li><a href="portfolio.html#contact" class="nav-item">Contact</a></li>
+        <li><a href="resume.pdf" class="nav-item" target="_blank" rel="noopener">Resume</a></li>
+        <li><a href="account.html" class="nav-item current" aria-current="page">Your Account</a></li>
+        <li><a href="#" class="nav-item" id="logout-link">Log out</a></li>
+      </ul>
+    </nav>
+  </header>
 
 
 <!-- =====================================================
@@ -1030,11 +933,7 @@
      FONT AWESOME
 ====================================================== -->
 
-<script
-    src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
-></script>
+
 
 
 <!-- =====================================================
